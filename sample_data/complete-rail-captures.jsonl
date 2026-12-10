@@ -1,0 +1,10 @@
+{"kind": "frame", "data": {"fleet": "north", "recorder": "timer", "boot": "new", "seq": 0, "event": 101, "received": 102, "profile": "r10", "codes": [9, 65535], "stride": 2, "used": 1}}
+{"kind": "frame", "data": {"fleet": "north", "recorder": "timer", "boot": "new", "seq": 1, "event": 102, "received": 103, "profile": "r10", "codes": [10, 65535], "stride": 2, "used": 1}}
+{"kind": "bit", "data": {"fleet": "north", "recorder": "timer", "boot": "new", "seq": 1, "slot": 0, "mark": "at", "received": 105}}
+{"kind": "frame", "data": {"fleet": "north", "recorder": "timer", "boot": "new", "seq": 2, "event": 103, "received": 104, "profile": "r10", "codes": [10, 65535], "stride": 2, "used": 1}}
+{"kind": "bit", "data": {"fleet": "north", "recorder": "timer", "boot": "new", "seq": 2, "slot": 0, "mark": "above", "received": 106}}
+{"kind": "frame", "data": {"fleet": "south", "recorder": "timer", "boot": "new", "seq": 0, "event": 101, "received": 102, "profile": "r10", "codes": [9, 65535], "stride": 2, "used": 1}}
+{"kind": "frame", "data": {"fleet": "south", "recorder": "timer", "boot": "new", "seq": 1, "event": 102, "received": 103, "profile": "r10", "codes": [10, 65535], "stride": 2, "used": 1}}
+{"kind": "bit", "data": {"fleet": "south", "recorder": "timer", "boot": "new", "seq": 1, "slot": 0, "mark": "at", "received": 105}}
+{"kind": "frame", "data": {"fleet": "south", "recorder": "timer", "boot": "new", "seq": 2, "event": 103, "received": 104, "profile": "r10", "codes": [10, 65535], "stride": 2, "used": 1}}
+{"kind": "bit", "data": {"fleet": "south", "recorder": "timer", "boot": "new", "seq": 2, "slot": 0, "mark": "above", "received": 106}}

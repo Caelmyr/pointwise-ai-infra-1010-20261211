@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:21290:8080"
+    volumes:
+      - rail-data:/state
+volumes:
+  rail-data:

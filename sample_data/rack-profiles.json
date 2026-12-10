@@ -1,0 +1,26 @@
+{
+  "profiles": [
+    {
+      "name": "r10",
+      "family": "hotpath",
+      "revision": 1,
+      "rail": 10,
+      "tick_ns": 1,
+      "slots": 2
+    }
+  ],
+  "assignments": [
+    {
+      "fleet": "north",
+      "recorder": "timer",
+      "profile": "r10",
+      "start": 90
+    },
+    {
+      "fleet": "south",
+      "recorder": "timer",
+      "profile": "r10",
+      "start": 90
+    }
+  ]
+}
