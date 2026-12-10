@@ -1,24 +1,30 @@
 from dataclasses import dataclass
 from ..recorders.contracts import token
 from ..windows.contracts import Window
+from ..limits.contracts import DICTIONARIES, RECORDED_DICTIONARY
 
-
-RECORDED_DICTIONARY = 'recorded-code-v1'
+__all__ = ['RECORDED_DICTIONARY', 'DICTIONARIES', 'Publish', 'Metric', 'Edition', 'Compare']
 
 
 @dataclass(frozen=True)
 class Publish:
     name: str
     window: Window
+    dictionary: str = RECORDED_DICTIONARY
 
     def __post_init__(self):
         token(self.name, 'edition name')
+        token(self.dictionary, 'dictionary')
+        if self.dictionary not in DICTIONARIES:
+            raise ValueError('unknown dictionary')
 
     @classmethod
     def from_mapping(cls, raw):
-        if not isinstance(raw, dict) or raw.keys() != {'name', 'window'}:
-            raise ValueError('publish accepts name and window')
-        return cls(raw['name'], Window.from_mapping(raw['window']))
+        if not isinstance(raw, dict) or not set(raw) <= {'name', 'window', 'dictionary'} \
+                or 'name' not in raw or 'window' not in raw:
+            raise ValueError('publish accepts name, window and optional dictionary')
+        return cls(raw['name'], Window.from_mapping(raw['window']),
+                   raw.get('dictionary', RECORDED_DICTIONARY))
 
 
 @dataclass(frozen=True)

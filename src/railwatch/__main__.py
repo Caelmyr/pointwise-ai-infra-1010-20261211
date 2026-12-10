@@ -9,6 +9,7 @@ from .editions.contracts import Metric, Publish
 from .editions.service import Distributor
 from .frames.service import decode_file, envelope_origins
 from .journal.service import Journal
+from .limits.contracts import DICTIONARIES, RECORDED_DICTIONARY
 from .windows.contracts import Window
 from .frames.contracts import Origin
 from .workload import benchmark, fuzz
@@ -47,6 +48,8 @@ def build_parser():
         cmd.add_argument('--fleet', action='append', default=[])
         if name == 'publish':
             cmd.add_argument('name')
+            cmd.add_argument('--dictionary', default=RECORDED_DICTIONARY,
+                            choices=DICTIONARIES)
     cmd = sub.add_parser('open')
     cmd.add_argument('edition')
     cmd.add_argument('fleet')
@@ -102,7 +105,7 @@ def execute(args):
     window = Window(args.start, args.stop, cutoff, tuple(sorted(args.fleet)))
     if args.command == 'run':
         return distributor.preview(window)
-    return distributor.publish(Publish(args.name, window))
+    return distributor.publish(Publish(args.name, window, args.dictionary))
 
 
 def main():

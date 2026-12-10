@@ -56,3 +56,32 @@ class TestConsoleTests(WithJournal):
         result = self.console.dispatch('POST', '/api/compare', request)
         self.assertEqual(result.code, 404)
         self.assertIn('unknown edition one', result.payload['error'])
+
+    def test_dictionary_catalog_lists_limit_metrics(self):
+        result = self.console.dispatch('GET', '/api/dictionaries')
+        self.assertEqual(result.code, 200)
+        catalog = {row['dictionary']: row['metrics'] for row in result.payload['dictionaries']}
+        self.assertEqual(catalog['rail-limit-fine-v1'], ['rail-at', 'rail-above'])
+        self.assertEqual(catalog['rail-limit-merged-v1'], ['rail-at-or-above'])
+
+    def test_limit_publish_excludes_unproven_fleet_and_open_fails(self):
+        accepted = self.console.dispatch('POST', '/api/captures', json.dumps(captures()).encode())
+        self.assertEqual(accepted.payload['frames'], 6)
+        request = {'name': 'fine', 'window': {'start': 100, 'stop': 110, 'cutoff': 110},
+                   'dictionary': 'rail-limit-fine-v1'}
+        issued = self.console.dispatch('POST', '/api/publish', json.dumps(request).encode())
+        self.assertEqual(issued.payload['scope'], ['north'])
+        self.assertEqual(issued.payload['excluded'][0]['fleet'], 'south')
+        allowed = self.console.dispatch('GET', '/api/open?name=fine&fleet=north&key=rail-above')
+        self.assertEqual(allowed.payload['value']['count'], 1)
+        denied = self.console.dispatch('GET', '/api/open?name=fine&fleet=south&key=rail-above')
+        self.assertEqual(denied.code, 404)
+        wrong_key = self.console.dispatch(
+            'GET', '/api/open?name=fine&fleet=north&key=rail-at-or-above')
+        self.assertEqual(wrong_key.code, 404)
+
+    def test_unknown_dictionary_is_a_bad_request(self):
+        request = {'name': 'fine', 'window': {'start': 100, 'stop': 110, 'cutoff': 110},
+                   'dictionary': 'made-up'}
+        result = self.console.dispatch('POST', '/api/publish', json.dumps(request).encode())
+        self.assertEqual(result.code, 400)

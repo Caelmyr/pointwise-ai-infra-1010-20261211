@@ -1,6 +1,10 @@
 import csv
 from io import StringIO
-from railwatch.__main__ import build_parser, execute
+from railwatch.__main__ import build_parser, execute, read_json
+from railwatch.editions.service import Distributor
+from railwatch.frames.service import decode_file
+from railwatch.journal.service import Journal
+from railwatch.windows.contracts import Window
 from support import DATA, WithJournal
 
 
@@ -65,3 +69,42 @@ class TestShiftWorkflow(WithJournal):
         self.assertEqual(result['profile']['tick_ns'], 1)
         self.assertEqual(result['marks'], [])
         self.assertEqual(result['slots'], [{'slot': 0, 'code': 10}])
+
+    def test_run_reports_strict_above_ranges_for_both_inputs(self):
+        self.load('complete-rail-captures')
+        complete = self.call('run', '100', '110')['limit_evidence']
+        self.assertEqual(complete['north']['strict_above_range'], {'minimum': 1, 'maximum': 1})
+        self.assertEqual(complete['south']['strict_above_range'], {'minimum': 1, 'maximum': 1})
+
+        other = self.path.with_name('partial.sqlite')
+        Journal(other).configure(read_json(DATA / 'rack-profiles.json'))
+        Journal(other).append(decode_file(DATA / 'rail-captures.jsonl'))
+        partial = Distributor(Journal(other)).preview(Window(100, 110, 110))
+        self.assertEqual(partial['limit_evidence']['south']['strict_above_range'],
+                         {'minimum': 0, 'maximum': 1})
+
+    def test_cli_issues_and_opens_a_fine_limit_edition(self):
+        self.load('complete-rail-captures')
+        ticket = self.call('publish', '100', '110', 'fine-shift',
+                           '--dictionary', 'rail-limit-fine-v1')
+        self.assertEqual(ticket['scope'], ['north', 'south'])
+        read = self.call('open', 'fine-shift', 'south', '--metric', 'rail-at')
+        self.assertEqual(read['digest'], ticket['digest'])
+        self.assertEqual(read['dictionary'], 'rail-limit-fine-v1')
+        self.assertEqual(read['value']['count'], 1)
+        with self.assertRaises(LookupError):
+            self.call('open', 'fine-shift', 'north', '--metric', 'rail-at-or-above')
+
+    def test_cli_merged_edition_covers_fleet_missing_from_fine(self):
+        self.load()
+        fine = self.call('publish', '100', '110', 'fine-shift',
+                         '--dictionary', 'rail-limit-fine-v1')
+        self.assertEqual(fine['scope'], ['north'])
+        merged = self.call('publish', '100', '110', 'merged-shift',
+                           '--dictionary', 'rail-limit-merged-v1')
+        self.assertEqual(merged['scope'], ['north', 'south'])
+        value = self.call('open', 'merged-shift', 'south',
+                          '--metric', 'rail-at-or-above')['value']
+        self.assertEqual(value['count'], 2)
+        with self.assertRaises(LookupError):
+            self.call('open', 'fine-shift', 'south', '--metric', 'rail-above')

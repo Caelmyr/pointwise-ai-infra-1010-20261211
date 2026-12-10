@@ -4,7 +4,8 @@ from urllib.parse import parse_qs, urlsplit
 
 
 ROUTES = {
-    'GET': ('/healthz', '/routes', '/api/edition', '/api/open', '/api/editions', '/api/status'),
+    'GET': ('/healthz', '/routes', '/api/edition', '/api/open', '/api/editions',
+            '/api/status', '/api/dictionaries'),
     'POST': ('/api/registry', '/api/captures', '/api/window', '/api/publish', '/api/compare'),
 }
 

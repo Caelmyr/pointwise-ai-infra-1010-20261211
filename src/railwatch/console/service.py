@@ -21,6 +21,7 @@ class Console:
             ('GET', '/api/open'): self._open,
             ('GET', '/api/status'): self._status,
             ('GET', '/api/editions'): self._editions,
+            ('GET', '/api/dictionaries'): self._dictionaries,
             ('POST', '/api/compare'): self._compare,
         }
 
@@ -66,6 +67,10 @@ class Console:
     def _compare(self, request):
         request.restrict()
         return self.distributor.compare(Compare.from_mapping(request.body))
+
+    def _dictionaries(self, request):
+        request.restrict()
+        return {'dictionaries': self.distributor.dictionary_catalog()}
 
     def dispatch(self, method, target, blob=b''):
         try:
